@@ -246,9 +246,11 @@ final class MicView: NSView {
         guard let c = NSGraphicsContext.current?.cgContext else { return }
         let on = voice.isOn
         let plate = bounds.insetBy(dx: 3, dy: 2)
-        c.addPath(CGPath(roundedRect: plate, cornerWidth: 6, cornerHeight: 6, transform: nil))
-        c.setFillColor(on ? Self.clay : CGColor(gray: 1, alpha: isReady ? 0.14 : 0.06))
-        c.fillPath()
+        if on {   // plain black like the rest of the bar until it's listening
+            c.addPath(CGPath(roundedRect: plate, cornerWidth: 6, cornerHeight: 6, transform: nil))
+            c.setFillColor(Self.clay)
+            c.fillPath()
+        }
 
         if on {   // two bars that jump with your voice
             let h = 5 + 15 * voice.level
@@ -266,14 +268,14 @@ final class MicView: NSView {
         case .starting, .listening: tint = CGColor(gray: 1, alpha: 1)
         case .off: tint = isReady ? Self.clay : CGColor(gray: 1, alpha: 0.3)
         }
-        drawMic(c, centre: CGPoint(x: bounds.midX, y: bounds.midY), tint: tint,
+        drawMic(c, centre: CGPoint(x: bounds.midX, y: bounds.midY + 1.5), tint: tint,
                 crossedOut: voice.state == .denied || voice.state == .failed)
     }
 
     private func drawMic(_ c: CGContext, centre p: CGPoint, tint: CGColor, crossedOut: Bool) {
         c.setFillColor(tint)
         c.setStrokeColor(tint)
-        c.addPath(CGPath(roundedRect: CGRect(x: p.x - 3.5, y: p.y - 2, width: 7, height: 12),
+        c.addPath(CGPath(roundedRect: CGRect(x: p.x - 3.5, y: p.y - 4, width: 7, height: 12),
                          cornerWidth: 3.5, cornerHeight: 3.5, transform: nil))
         c.fillPath()
         c.setLineWidth(1.6)

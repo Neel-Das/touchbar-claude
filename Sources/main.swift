@@ -330,6 +330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
     var trayView: MascotView!
     var fullView: MascotView!
     var micView: MicView!
+    var fullWidthConstraint: NSLayoutConstraint!
     let voice = VoiceDictation()
     var statusItem: NSStatusItem!
     var timer: Timer?
@@ -393,7 +394,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
             .map { NSAttributedString(string: $0 + "...", attributes: [.font: titleFont]).size().width }
             .max() ?? 82
         fullView = MascotView(model: model, compact: false)
-        fullView.widthAnchor.constraint(equalToConstant: MascotView.fullWidth).isActive = true
+        // The Touch Bar drops items that don't fit, so leave room for the mic.
+        fullWidthConstraint = fullView.widthAnchor.constraint(equalToConstant: mascotWidth)
+        fullWidthConstraint.isActive = true
         trayView = MascotView(model: model, compact: true)
         trayView.widthAnchor.constraint(equalToConstant: 46).isActive = true
         // Tap: jump to the app running Claude. Long-press: model / context / usage details.
@@ -493,7 +496,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         }
     }
 
-    private var barItems: [NSTouchBarItem.Identifier] { showMic ? [mainId, micId] : [mainId] }
+    private var barItems: [NSTouchBarItem.Identifier] { showMic ? [micId, mainId] : [mainId] }
+    private var mascotWidth: CGFloat { showMic ? Self.mascotWidthWithMic : MascotView.fullWidth }
+    static let mascotWidthWithMic: CGFloat = 520
 
     // MARK: Menu bar
 
@@ -541,6 +546,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         showMic.toggle()
         sender.state = showMic ? .on : .off
         if !showMic { voice.stop(insert: false) }
+        fullWidthConstraint.constant = mascotWidth
         bar.defaultItemIdentifiers = barItems
         showBar()
     }
